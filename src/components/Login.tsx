@@ -29,7 +29,6 @@ const Login: React.FC<LoginProps> = ({
 
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
-
       onLoginSuccess();
     } catch (err: any) {
       setError(err.response?.data?.message || "Login failed");

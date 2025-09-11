@@ -1,17 +1,20 @@
 import axios from "axios";
 import type {
-  DashboardData,
   LoginCredentials,
   RegisterData,
   TestResult,
+  DashboardData,
+  ReportParams,
+  SummaryReport,
+  DailyReport,
+  VehicleReport,
+  StatisticsReport,
+  User,
 } from "../types";
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL;
 
 
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: "https://brake-failure-project-backend.onrender.com/api",
 });
 
 // Add token to requests
@@ -30,7 +33,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      window.location.href = "/login";
+      window.location.href = "/";
     }
     return Promise.reject(error);
   }
@@ -38,10 +41,10 @@ api.interceptors.response.use(
 
 export const authAPI = {
   login: (credentials: LoginCredentials) =>
-    api.post("/auth/login", credentials),
+    api.post<{ token: string; user: User }>("/auth/login", credentials),
 
   register: (userData: Omit<RegisterData, "confirmPassword">) =>
-    api.post("/auth/register", userData),
+    api.post<{ success: boolean; message: string }>("/auth/register", userData),
 };
 
 export const dashboardAPI = {
@@ -57,11 +60,14 @@ export const testsAPI = {
 };
 
 export const reportsAPI = {
-  generateReport: (params: {
-    startDate?: string;
-    endDate?: string;
-    reportType: string;
-  }) => api.post("/reports", params),
+  generateReport: (params: ReportParams) =>
+    api.post<
+      | SummaryReport
+      | TestResult[]
+      | DailyReport
+      | VehicleReport
+      | StatisticsReport
+    >("/reports", params),
 };
 
 export default api;

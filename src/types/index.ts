@@ -33,3 +33,53 @@ export interface RegisterData {
   password: string;
   confirmPassword: string;
 }
+
+export interface ReportParams {
+  startDate?: string;
+  endDate?: string;
+  reportType: string;
+}
+
+export interface SummaryReport {
+  totalTests: number;
+  normalTests: number;
+  warningTests: number;
+  failureTests: number;
+  successRate: number;
+}
+
+export interface DailyReport {
+  [key: string]: {
+    total: number;
+    normal: number;
+    warning: number;
+    failure: number;
+  };
+}
+
+export interface VehicleReport {
+  [key: string]: {
+    total: number;
+    normal: number;
+    warning: number;
+    failure: number;
+  };
+}
+
+export interface StatisticsReport {
+  pressure: {
+    min: number;
+    max: number;
+    avg: string;
+  };
+  temperature: {
+    min: number;
+    max: number;
+    avg: string;
+  };
+  speed: {
+    min: number;
+    max: number;
+    avg: string;
+  };
+}

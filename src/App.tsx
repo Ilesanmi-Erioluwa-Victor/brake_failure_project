@@ -1,96 +1,89 @@
-import { useState } from "react";
-import Dashboard from "./components/Dashboard";
-import Header from "./components/Header";
-import Sidebar from "./components/Sidebar";
+import React, { useState, useEffect } from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 import "./App.css";
-import Footer from "./components/Footer";
+import type { User } from "./types";
+import Dashboard from "./components/Dashboard";
+import Register from "./components/Register";
+import Login from "./components/Login";
+import Navbar from "./components/Navbar";
+import Analysis from "./components/Analysis";
+import NewTestModal from "./components/NewTestModal";
+import Reports from "./components/Reports";
 
-export type SystemStatus = "operational" | "degraded" | "failed";
-export type AlertLevel = "normal" | "warning" | "danger";
+const App: React.FC = () => {
+  const [user, setUser] = useState<User | null>(null);
+  const [showRegister, setShowRegister] = useState(false);
+  const [showNewTestModal, setShowNewTestModal] = useState(false);
 
-export interface BrakeTest {
-  id: number;
-  vehicleId: string;
-  testDate: string;
-  frontPressure: number;
-  rearPressure: number;
-  status: AlertLevel;
-}
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
+  }, []);
 
-export interface SystemState {
-  status: SystemStatus;
-  alerts: number;
-  failures: number;
-  currentView: string;
-  tests: BrakeTest[];
-}
-
-function App() {
-  const [systemState, setSystemState] = useState<SystemState>({
-    status: "operational",
-    alerts: 2,
-    failures: 1,
-    currentView: "dashboard",
-    tests: [
-      {
-        id: 1,
-        vehicleId: "VH2023070",
-        testDate: "Jul 10, 2023",
-        frontPressure: 72.5,
-        rearPressure: 38.2,
-        status: "danger",
-      },
-      {
-        id: 2,
-        vehicleId: "VH2023069",
-        testDate: "Jul 10, 2023",
-        frontPressure: 85.1,
-        rearPressure: 82.3,
-        status: "normal",
-      },
-      {
-        id: 3,
-        vehicleId: "VH2023068",
-        testDate: "Jul 9, 2023",
-        frontPressure: 78.9,
-        rearPressure: 45.6,
-        status: "warning",
-      },
-      {
-        id: 4,
-        vehicleId: "VH2023067",
-        testDate: "Jul 9, 2023",
-        frontPressure: 92.3,
-        rearPressure: 89.7,
-        status: "normal",
-      },
-    ],
-  });
-
-  const setCurrentView = (view: string) => {
-    setSystemState((prev) => ({ ...prev, currentView: view }));
+  const handleLoginSuccess = () => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
   };
 
-  return (
-    <div className="App">
-      <Header />
-      <div className="container">
-        <div className="dashboard">
-          <Sidebar
-            currentView={systemState.currentView}
-            setCurrentView={setCurrentView}
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setUser(null);
+  };
+
+  if (!user) {
+    return (
+      <div className="App">
+        {showRegister ? (
+          <Register
+            onSwitchToLogin={() => setShowRegister(false)}
+            onRegisterSuccess={handleLoginSuccess}
           />
-          <Dashboard
-            systemStatus={systemState.status}
-            alerts={systemState.alerts}
-            failures={systemState.failures}
-            tests={systemState.tests}
+        ) : (
+          <Login
+            onSwitchToRegister={() => setShowRegister(true)}
+            onLoginSuccess={handleLoginSuccess}
           />
-        </div>
+        )}
       </div>
-      <Footer />
-    </div>
+    );
+  }
+
+  return (
+    <Router>
+      <div className="App">
+        <Navbar user={user} onLogout={handleLogout} />
+        <div className="container mt-4">
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <Dashboard onNewTest={() => setShowNewTestModal(true)} />
+              }
+            />
+            <Route path="/analysis" element={<Analysis />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+        {showNewTestModal && (
+          <NewTestModal
+            onClose={() => setShowNewTestModal(false)}
+            onTestSubmitted={() => window.location.reload()}
+          />
+        )}
+      </div>
+    </Router>
   );
-}
+};
 
 export default App;
