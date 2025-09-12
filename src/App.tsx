@@ -5,7 +5,6 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
-import "./App.css";
 import type { User } from "./types";
 import Dashboard from "./components/Dashboard";
 import Register from "./components/Register";

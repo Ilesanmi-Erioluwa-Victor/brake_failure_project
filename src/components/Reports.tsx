@@ -62,19 +62,19 @@ const Reports: React.FC = () => {
             <h5>Summary Report</h5>
             <ul className="list-group">
               <li className="list-group-item">
-                Total Tests: {summaryData.totalTests}
+                Total Tests: {summaryData.totalTests ?? 0}
               </li>
               <li className="list-group-item">
-                Normal Tests: {summaryData.normalTests}
+                Normal Tests: {summaryData.normalTests ?? 0}
               </li>
               <li className="list-group-item">
-                Warning Tests: {summaryData.warningTests}
+                Warning Tests: {summaryData.warningTests ?? 0}
               </li>
               <li className="list-group-item">
-                Failure Tests: {summaryData.failureTests}
+                Failure Tests: {summaryData.failureTests ?? 0}
               </li>
               <li className="list-group-item">
-                Success Rate: {summaryData.successRate}%
+                Success Rate: {summaryData.successRate ?? 0}%
               </li>
             </ul>
           </div>
@@ -98,29 +98,35 @@ const Reports: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {detailedData.map((test) => (
-                    <tr key={test._id}>
-                      <td>{test.vehicleId}</td>
-                      <td>{new Date(test.date).toLocaleDateString()}</td>
-                      <td>{test.pressure} PSI</td>
-                      <td>{test.temperature}°C</td>
-                      <td>{test.speed} km/h</td>
-                      <td>
-                        <span
-                          className={`badge ${
-                            test.status === "normal"
-                              ? "bg-success"
-                              : test.status === "warning"
-                              ? "bg-warning"
-                              : "bg-danger"
-                          }`}
-                        >
-                          {test.status.charAt(0).toUpperCase() +
-                            test.status.slice(1)}
-                        </span>
-                      </td>
+                  {Array.isArray(detailedData) && detailedData.length > 0 ? (
+                    detailedData.map((test) => (
+                      <tr key={test._id}>
+                        <td>{test.vehicleId}</td>
+                        <td>{new Date(test.date).toLocaleDateString()}</td>
+                        <td>{test.pressure} PSI</td>
+                        <td>{test.temperature}°C</td>
+                        <td>{test.speed} km/h</td>
+                        <td>
+                          <span
+                            className={`badge ${
+                              test.status === "normal"
+                                ? "bg-success"
+                                : test.status === "warning"
+                                ? "bg-warning"
+                                : "bg-danger"
+                            }`}
+                          >
+                            {test.status.charAt(0).toUpperCase() +
+                              test.status.slice(1)}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={6}>No detailed report data available.</td>
                     </tr>
-                  ))}
+                  )}
                 </tbody>
               </table>
             </div>
@@ -144,15 +150,21 @@ const Reports: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {Object.entries(dailyData).map(([date, data]) => (
-                    <tr key={date}>
-                      <td>{date}</td>
-                      <td>{data.total}</td>
-                      <td>{data.normal}</td>
-                      <td>{data.warning}</td>
-                      <td>{data.failure}</td>
+                  {dailyData && Object.keys(dailyData).length > 0 ? (
+                    Object.entries(dailyData).map(([date, data]) => (
+                      <tr key={date}>
+                        <td>{date}</td>
+                        <td>{data.total}</td>
+                        <td>{data.normal}</td>
+                        <td>{data.warning}</td>
+                        <td>{data.failure}</td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={5}>No daily report data available.</td>
                     </tr>
-                  ))}
+                  )}
                 </tbody>
               </table>
             </div>
@@ -176,15 +188,21 @@ const Reports: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {Object.entries(vehicleData).map(([vehicleId, data]) => (
-                    <tr key={vehicleId}>
-                      <td>{vehicleId}</td>
-                      <td>{data.total}</td>
-                      <td>{data.normal}</td>
-                      <td>{data.warning}</td>
-                      <td>{data.failure}</td>
+                  {vehicleData && Object.keys(vehicleData).length > 0 ? (
+                    Object.entries(vehicleData).map(([vehicleId, data]) => (
+                      <tr key={vehicleId}>
+                        <td>{vehicleId}</td>
+                        <td>{data.total}</td>
+                        <td>{data.normal}</td>
+                        <td>{data.warning}</td>
+                        <td>{data.failure}</td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={5}>No vehicle report data available.</td>
                     </tr>
-                  ))}
+                  )}
                 </tbody>
               </table>
             </div>
@@ -196,68 +214,72 @@ const Reports: React.FC = () => {
         return (
           <div>
             <h5>Statistics Report</h5>
-            <div className="row">
-              <div className="col-md-4">
-                <div className="card">
-                  <div className="card-header">
-                    <h6>Pressure Statistics (PSI)</h6>
+            {statisticsData && statisticsData.pressure ? (
+              <div className="row">
+                <div className="col-md-4">
+                  <div className="card">
+                    <div className="card-header">
+                      <h6>Pressure Statistics (PSI)</h6>
+                    </div>
+                    <div className="card-body">
+                      <ul className="list-group">
+                        <li className="list-group-item">
+                          Min: {statisticsData.pressure.min}
+                        </li>
+                        <li className="list-group-item">
+                          Max: {statisticsData.pressure.max}
+                        </li>
+                        <li className="list-group-item">
+                          Avg: {statisticsData.pressure.avg}
+                        </li>
+                      </ul>
+                    </div>
                   </div>
-                  <div className="card-body">
-                    <ul className="list-group">
-                      <li className="list-group-item">
-                        Min: {statisticsData.pressure.min}
-                      </li>
-                      <li className="list-group-item">
-                        Max: {statisticsData.pressure.max}
-                      </li>
-                      <li className="list-group-item">
-                        Avg: {statisticsData.pressure.avg}
-                      </li>
-                    </ul>
+                </div>
+                <div className="col-md-4">
+                  <div className="card">
+                    <div className="card-header">
+                      <h6>Temperature Statistics (°C)</h6>
+                    </div>
+                    <div className="card-body">
+                      <ul className="list-group">
+                        <li className="list-group-item">
+                          Min: {statisticsData.temperature.min}
+                        </li>
+                        <li className="list-group-item">
+                          Max: {statisticsData.temperature.max}
+                        </li>
+                        <li className="list-group-item">
+                          Avg: {statisticsData.temperature.avg}
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-md-4">
+                  <div className="card">
+                    <div className="card-header">
+                      <h6>Speed Statistics (km/h)</h6>
+                    </div>
+                    <div className="card-body">
+                      <ul className="list-group">
+                        <li className="list-group-item">
+                          Min: {statisticsData.speed.min}
+                        </li>
+                        <li className="list-group-item">
+                          Max: {statisticsData.speed.max}
+                        </li>
+                        <li className="list-group-item">
+                          Avg: {statisticsData.speed.avg}
+                        </li>
+                      </ul>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div className="col-md-4">
-                <div className="card">
-                  <div className="card-header">
-                    <h6>Temperature Statistics (°C)</h6>
-                  </div>
-                  <div className="card-body">
-                    <ul className="list-group">
-                      <li className="list-group-item">
-                        Min: {statisticsData.temperature.min}
-                      </li>
-                      <li className="list-group-item">
-                        Max: {statisticsData.temperature.max}
-                      </li>
-                      <li className="list-group-item">
-                        Avg: {statisticsData.temperature.avg}
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-              <div className="col-md-4">
-                <div className="card">
-                  <div className="card-header">
-                    <h6>Speed Statistics (km/h)</h6>
-                  </div>
-                  <div className="card-body">
-                    <ul className="list-group">
-                      <li className="list-group-item">
-                        Min: {statisticsData.speed.min}
-                      </li>
-                      <li className="list-group-item">
-                        Max: {statisticsData.speed.max}
-                      </li>
-                      <li className="list-group-item">
-                        Avg: {statisticsData.speed.avg}
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
+            ) : (
+              <div>No statistics data available.</div>
+            )}
           </div>
         );
 

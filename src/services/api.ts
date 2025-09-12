@@ -12,7 +12,6 @@ import type {
   User,
 } from "../types";
 
-
 const api = axios.create({
   baseURL: "https://brake-failure-project-backend.onrender.com/api",
 });

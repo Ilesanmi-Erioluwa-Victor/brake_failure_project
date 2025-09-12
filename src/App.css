@@ -88,3 +88,7 @@ body {
   margin-bottom: 15px;
   border-radius: 4px;
 }
+
+.pieData {
+  height: 50% !important;
+}
