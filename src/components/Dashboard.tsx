@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { dashboardAPI, testsAPI } from "../services/api";
 import type { DashboardData, TestResult } from "../types";
+import Loader from "./Loader";
 
 interface DashboardProps {
   onNewTest: () => void;
@@ -39,7 +40,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNewTest }) => {
     }
   };
 
-  if (loading) return <div className="text-center mt-5">Loading...</div>;
+  if (loading) return <Loader />;
   if (error) return <div className="alert alert-danger">{error}</div>;
 
   return (

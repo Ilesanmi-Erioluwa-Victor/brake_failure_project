@@ -14,6 +14,7 @@ import {
   LineElement,
 } from "chart.js";
 import { Pie, Line } from "react-chartjs-2";
+import Loader from "./Loader";
 
 // Register chart.js components
 ChartJS.register(
@@ -47,7 +48,7 @@ const Analysis: React.FC = () => {
     }
   };
 
-  if (loading) return <div className="text-center mt-5">Loading...</div>;
+  if (loading) return <Loader />;
   if (error) return <div className="alert alert-danger">{error}</div>;
 
   const normalTests = tests.filter((t) => t.status === "normal").length;
